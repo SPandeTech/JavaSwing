@@ -1,6 +1,8 @@
 # Well Production Viewer
 
-A desktop Java Swing application for browsing oil & gas wells and monthly production history. Built as a small, resume-ready portfolio project with a clean layered architecture — no Spring, no database in the MVP.
+A desktop Java Swing application for browsing oil & gas wells and monthly production history. 
+Built as a small, resume-ready portfolio project with a clean layered architecture — 
+no Spring, no database in the MVP.
 
 **Stack:** Java 17+, Maven, Swing, JUnit 5, SLF4J + Logback
 
@@ -25,7 +27,8 @@ UI (Swing) → WellService → ProductionRepository ← CsvProductionRepository
 | `service` | Filtering and production summaries (business logic) |
 | `ui` | Swing frames/panels — presentation and events only |
 
-JDBC later: implement `JdbcProductionRepository` and wire it in `App` — UI and service stay the same. See [LEARNING.md](LEARNING.md).
+JDBC later: implement `JdbcProductionRepository` and wire it in `App` — UI and service stay the same. 
+See [LEARNING.md](LEARNING.md).
 
 ## Run in IntelliJ IDEA (recommended)
 

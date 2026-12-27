@@ -4,12 +4,7 @@ import com.somyapande.wellviewer.model.ProductionRecord;
 import com.somyapande.wellviewer.model.Well;
 import com.somyapande.wellviewer.service.ProductionSummary;
 
-import javax.swing.BorderFactory;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTable;
-import javax.swing.JTextArea;
+import javax.swing.*;
 import java.awt.BorderLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -26,6 +21,7 @@ public final class WellDetailPanel extends JPanel {
     private final ProductionTableModel productionModel = new ProductionTableModel();
     private final JTable productionTable = new JTable(productionModel);
     private final JLabel summaryLabel = new JLabel(" ");
+    private final ProductionChartPanel chartPanel = new ProductionChartPanel();
 
     public WellDetailPanel() {
         super(new BorderLayout(8, 8));
@@ -50,7 +46,10 @@ public final class WellDetailPanel extends JPanel {
 
         JPanel center = new JPanel(new BorderLayout(4, 4));
         center.add(new JLabel("Monthly production history"), BorderLayout.NORTH);
-        center.add(new JScrollPane(productionTable), BorderLayout.CENTER);
+        JSplitPane split = new JSplitPane(
+                JSplitPane.VERTICAL_SPLIT, new JScrollPane(productionTable), chartPanel);
+        split.setResizeWeight(0.5);
+        center.add(split, BorderLayout.CENTER);
 
         JPanel summaryPanel = new JPanel(new GridLayout(1, 1));
         summaryPanel.setBorder(BorderFactory.createTitledBorder("Summary"));
@@ -78,6 +77,7 @@ public final class WellDetailPanel extends JPanel {
                 well.getStatus(),
                 well.getCompletionDate()));
         productionModel.setRecords(history);
+        chartPanel.setRecords(history);
 
         if (summary == null || summary.isEmpty()) {
             summaryLabel.setText("No production history for this well.");
@@ -103,6 +103,7 @@ public final class WellDetailPanel extends JPanel {
         titleLabel.setText("Select a well");
         infoArea.setText("Choose a well from the list to view details and production history.");
         productionModel.setRecords(List.of());
+        chartPanel.setRecords(List.of());
         summaryLabel.setText(" ");
     }
 }
