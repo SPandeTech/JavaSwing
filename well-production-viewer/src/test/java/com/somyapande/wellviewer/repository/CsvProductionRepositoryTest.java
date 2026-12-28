@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,8 +27,10 @@ class CsvProductionRepositoryTest {
 
         List<Well> wells = repo.findAllWells();
         assertEquals(10, wells.size());
-        assertTrue(repo.findWellById("42-501-41201").isPresent());
-        assertEquals(WellStatus.ACTIVE, repo.findWellById("42-501-41201").orElseThrow().getStatus());
+        Well eagleFord = repo.findWellById("42-501-41201").orElseThrow();
+        assertEquals(WellStatus.ACTIVE, eagleFord.getStatus());
+        assertEquals("", eagleFord.getOperator());
+        assertEquals(LocalDate.of(2019, 3, 15), eagleFord.getCompletionDate());
 
         List<ProductionRecord> history = repo.findProductionByWellId("42-501-41201");
         assertEquals(12, history.size());

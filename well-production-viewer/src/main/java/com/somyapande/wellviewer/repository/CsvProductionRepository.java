@@ -29,6 +29,10 @@ import java.util.Optional;
  * Loads {@code wells.csv} and {@code production.csv} from the classpath (or from
  * supplied streams in tests). Parsing is intentionally strict: malformed rows
  * fail the load so bad data is not silently ignored.
+ * <p>
+ * Yearly Colorado ECMC extracts are a different file shape. Use
+ * {@link com.somyapande.wellviewer.ecmc.EcmcCsvParser} for those; this loader
+ * stays the simple splitter for the bundled sample.
  */
 public class CsvProductionRepository implements ProductionRepository {
 
