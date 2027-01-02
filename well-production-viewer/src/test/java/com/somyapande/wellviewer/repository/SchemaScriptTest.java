@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Locks the portable DDL the next stage will execute. It does not open a database.
+ * Locks the portable DDL that {@link SqliteDatabase} executes on first open.
  */
 class SchemaScriptTest {
 

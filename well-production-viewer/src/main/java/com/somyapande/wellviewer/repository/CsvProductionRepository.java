@@ -7,7 +7,6 @@ import com.somyapande.wellviewer.model.Well;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -16,8 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipInputStream;
 
 /**
  * CSV-backed {@link ProductionRepository}.
@@ -26,14 +23,13 @@ import java.util.zip.ZipInputStream;
  * about 150 MB, so the classpath ships the official zip
  * ({@code 2025_prod_reports_v2.zip}) and this repository streams the CSV entry
  * through {@link EcmcCsvParser}. Tests can pass the CSV stream directly.
+ * The running app imports that CSV into SQLite once and then queries JDBC.
  * <p>
  * Parsing is strict: a malformed row fails the load so bad data is not silently ignored.
  */
 public class CsvProductionRepository implements ProductionRepository {
 
     private static final Logger log = LoggerFactory.getLogger(CsvProductionRepository.class);
-    private static final String DEFAULT_ZIP = "/2025_prod_reports_v2.zip";
-    static final String CSV_ENTRY = "2025_prod_reports_v2.csv";
 
     private final List<Well> wells;
     private final Map<String, List<ProductionRecord>> productionByWellId;
@@ -42,7 +38,7 @@ public class CsvProductionRepository implements ProductionRepository {
      * Loads wells and production from the bundled 2025 ECMC production report.
      */
     public CsvProductionRepository() {
-        this(openBundledReport());
+        this(BundledEcmcReport.openCsv());
     }
 
     /**
@@ -78,35 +74,6 @@ public class CsvProductionRepository implements ProductionRepository {
         }
         List<ProductionRecord> records = productionByWellId.get(wellId);
         return records == null ? List.of() : records;
-    }
-
-    /**
-     * Opens the CSV entry inside the bundled zip. The returned stream is positioned
-     * on that entry; closing it closes the zip.
-     */
-    private static InputStream openBundledReport() {
-        InputStream zipBytes = CsvProductionRepository.class.getResourceAsStream(DEFAULT_ZIP);
-        if (zipBytes == null) {
-            throw new DataAccessException("Classpath resource not found: " + DEFAULT_ZIP);
-        }
-        ZipInputStream zip = new ZipInputStream(zipBytes);
-        try {
-            ZipEntry entry;
-            while ((entry = zip.getNextEntry()) != null) {
-                if (CSV_ENTRY.equals(entry.getName())) {
-                    return zip;
-                }
-            }
-            zip.close();
-            throw new DataAccessException(DEFAULT_ZIP + " does not contain " + CSV_ENTRY);
-        } catch (IOException e) {
-            try {
-                zip.close();
-            } catch (IOException closeError) {
-                e.addSuppressed(closeError);
-            }
-            throw new DataAccessException("Failed to read " + DEFAULT_ZIP, e);
-        }
     }
 
     /**

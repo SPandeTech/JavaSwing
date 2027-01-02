@@ -21,7 +21,8 @@ public final class AboutDialog {
                         Built with Java Swing, Maven, and layered architecture
                         (model → repository → service → UI).
 
-                        Sample data is loaded from CSV resources.
+                        The 2025 ECMC report is imported once into SQLite.
+                        Later launches read that database.
                         Package: com.somyapande.wellviewer""",
                 "About Well Production Viewer",
                 JOptionPane.INFORMATION_MESSAGE);

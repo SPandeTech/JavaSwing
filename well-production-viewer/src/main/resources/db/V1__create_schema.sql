@@ -11,7 +11,7 @@
 --
 -- Keep this script free of engine-specific statements. SQLite only enforces
 -- the foreign key when the connection turns enforcement on; that setup belongs
--- in the connection code (a later stage), not in this file.
+-- in the connection code, not in this file.
 
 CREATE TABLE wells (
     id              TEXT NOT NULL PRIMARY KEY,

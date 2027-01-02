@@ -38,7 +38,7 @@ public final class MainFrame extends JFrame {
 
     /**
      * @param wellService    initial service instance
-     * @param serviceFactory creates a fresh service for Refresh (reload CSV)
+     * @param serviceFactory creates a fresh service for Refresh (re-query SQLite)
      */
     public MainFrame(WellService wellService, Supplier<WellService> serviceFactory) {
         super("Well Production Viewer");
@@ -130,7 +130,7 @@ public final class MainFrame extends JFrame {
         try {
             wellService = serviceFactory.get();
             applyFilters(listPanel.getSearchText(), listPanel.getSelectedStatusFilter());
-            log.info("Data refreshed from CSV resources");
+            log.info("Data refreshed from SQLite");
         } catch (DataAccessException ex) {
             handleDataError("Could not refresh data", ex);
         }

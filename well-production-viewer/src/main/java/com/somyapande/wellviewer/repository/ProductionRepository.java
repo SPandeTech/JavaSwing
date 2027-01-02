@@ -9,9 +9,9 @@ import java.util.Optional;
 /**
  * Data-access contract for wells and production history.
  * <p>
- * MVP implementation: {@link CsvProductionRepository}.
- * Future extension point: add {@code JdbcProductionRepository} that implements
- * this same interface and wire it in {@code App} — UI and service stay unchanged.
+ * Runtime implementation: {@link JdbcProductionRepository} over SQLite.
+ * {@link CsvProductionRepository} still loads the ECMC CSV and is used by tests
+ * and by the one-time importer's parser.
  */
 public interface ProductionRepository {
 
