@@ -11,7 +11,7 @@ The code is split so each layer has one job:
 3. **Service** — rules and calculations (name search, status filter, averages).
 4. **UI** — shows data and reacts to clicks/menus.
 
-**Dependency direction:** UI → Service → Repository interface ← CSV (or later JDBC) implementation.
+**Dependency direction:** UI → Service → Repository interface ← JDBC (SQLite) implementation. CSV remains the import source.
 
 Why this matters: if you change storage, you rewrite one class — not the screens.
 
@@ -23,9 +23,9 @@ Why this matters: if you change storage, you rewrite one class — not the scree
 - `findWellById(...)`
 - `findProductionByWellId(...)`
 
-`CsvProductionRepository` implements it today. 
-Tomorrow you can add `JdbcProductionRepository` with the same methods. 
-`WellService` and the Swing panels keep working because they depend on the interface, not on CSV details.
+`JdbcProductionRepository` implements it at runtime. 
+`CsvProductionRepository` still loads the ECMC CSV for tests and for the one-time import path. 
+`WellService` and the Swing panels keep working because they depend on the interface, not on CSV or SQL details.
 
 Interview phrasing: *“I inverted the dependency so the service owns the abstraction and the CSV/JDBC adapters plug in.”*
 
@@ -42,15 +42,16 @@ Rule of thumb: if it would still make sense in a headless CLI, it belongs in the
 
 ## CSV parsing pitfalls (and how this project handles them)
 
+The ECMC yearly file is parsed with Apache Commons CSV in `EcmcCsvParser`.
+
 | Pitfall | Approach here |
 | --- | --- |
-| Wrong column count | Fail the load with a clear line number |
-| Bad dates / status enums | Strict `yyyy-MM-dd` and `WellStatus.fromCsv` |
-| Commas inside fields | Sample data avoids quoted commas; splitter is simple on purpose |
+| Quoted commas in well names | Commons CSV keeps the comma inside the field |
+| Literal `NULL` volumes | Treated as zero |
+| Multi-zone months | Sum oil/gas/water, keep max days, join formation codes |
+| Unknown status codes | Map the nine ECMC codes; unknown codes fall back to `SHUT_IN` |
 | Silent bad rows | Malformed rows throw `DataAccessException` instead of skipping |
-| Encoding | Read as UTF-8 explicitly |
-
-For production systems you would usually use a real CSV library (OpenCSV, Apache Commons CSV) and support quoted fields. Keeping the parser small here is intentional for a learning project.
+| Encoding | Read as UTF-8 explicitly, including a leading BOM |
 
 ## Swing threading basics (EDT)
 
@@ -72,46 +73,30 @@ The app uses **SLF4J** with **Logback**:
 
 That keeps the console useful for developers without dumping noise into the UI.
 
-## Next step: JDBC behind the same interface
+## JDBC + SQLite (implemented)
 
-Sketch (not implemented in MVP):
+The 2025 ECMC CSV is about 150 MB. Parsing it on every launch is wasted work, so the app:
 
-1. Create `JdbcProductionRepository implements ProductionRepository`.
-2. Use `DriverManager` / `DataSource` and SQL `SELECT` for wells and production.
-3. In `App.createService()`, construct JDBC instead of CSV (or choose via a flag).
-4. Keep `WellService` and UI unchanged.
+1. Opens `~/.well-production-viewer/production.db` through `SqliteDatabase`.
+2. Applies `db/V1__create_schema.sql` on first open and runs `PRAGMA foreign_keys = ON`.
+3. If `import_meta` has no row for `2025_prod_reports_v2`, `EcmcSqliteImporter` parses the bundled zip and batch-inserts wells and production in one transaction.
+4. Serves queries from `JdbcProductionRepository`. `WellService` and the UI stay unchanged.
 
-Schema ideas:
+`findAllWells()` caches the well list because the search box filters in memory on every keystroke. Production history is a `SELECT ... WHERE well_id = ? ORDER BY production_date`.
 
-```sql
-CREATE TABLE wells (
-  id VARCHAR PRIMARY KEY,
-  name VARCHAR NOT NULL,
-  field VARCHAR NOT NULL,
-  location VARCHAR NOT NULL,
-  status VARCHAR NOT NULL,
-  completion_date DATE NOT NULL
-);
+Refresh rebuilds the JDBC repository against the same file. It does not re-read the CSV. Delete the database file to import again.
 
-CREATE TABLE production (
-  well_id VARCHAR NOT NULL,
-  production_date DATE NOT NULL,
-  oil_bbl_d DOUBLE NOT NULL,
-  gas_mscf_d DOUBLE NOT NULL,
-  water_bbl_d DOUBLE NOT NULL,
-  PRIMARY KEY (well_id, production_date)
-);
-```
+Startup import runs on a `SwingWorker` so the first launch does not freeze the Event Dispatch Thread.
 
 ## Three small self-learning improvements
 
-1. **Charts** — add a simple JFreeChart (or custom `JPanel` paint) for oil vs month for the selected well.
+1. **Charts** — add a simple JFreeChart (or custom `JPanel` paint) for oil vs month for the selected well. *(done)*
 2. **Quoted CSV / export** — support commas in location fields and an “Export filtered wells” menu action.
-3. **JDBC + SQLite** — ship a file-based DB and a `JdbcProductionRepository`, toggled from `App`, to practice the extension point for real.
+3. **JDBC + SQLite** — ship a file-based DB and a `JdbcProductionRepository`, toggled from `App`, to practice the extension point for real. *(done)*
 
 ## Glossary
 
-- **API well id** — regulatory-style identifier (here fictional `42-...` strings).
+- **API well id** — regulatory identifier. Colorado wells in this app use `05-county-sequence-sidetrack`.
 - **bbl/d** — barrels per day (oil/water rate).
 - **Mscf/d** — thousand standard cubic feet per day (gas rate).
 - **EDT** — Swing Event Dispatch Thread.
