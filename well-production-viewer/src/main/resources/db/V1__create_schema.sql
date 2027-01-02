@@ -5,8 +5,7 @@
 -- order, so ORDER BY production_date works the same on both.
 --
 -- completion_date is nullable because ECMC yearly production files have no
--- completion date. operator defaults to '' so a row from the bundled wells.csv
--- (no operator column) still fits.
+-- completion date. operator defaults to '' when a source row has no operator.
 --
 -- status stores a WellStatus name: ACTIVE, SHUT_IN, ABANDONED, DRILLING.
 --

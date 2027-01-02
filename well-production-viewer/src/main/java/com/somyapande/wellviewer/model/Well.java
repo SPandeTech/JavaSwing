@@ -7,9 +7,9 @@ import java.util.Objects;
  * Domain model for an oil &amp; gas well (identity + metadata only).
  * Production volumes live in {@link ProductionRecord}.
  * <p>
- * {@code operator} is an empty string when the source has no operator
- * (the bundled {@code wells.csv} has no such column). {@code completionDate}
- * may be null: Colorado ECMC yearly production files do not include one.
+ * {@code operator} is an empty string when the caller does not supply one.
+ * {@code completionDate} may be null: Colorado ECMC yearly production files
+ * do not include one.
  */
 public final class Well {
 
@@ -22,7 +22,7 @@ public final class Well {
     private final LocalDate completionDate;
 
     /**
-     * Constructor used by the bundled {@code wells.csv} loader and existing tests.
+     * Constructor for callers that have no operator, including existing tests.
      * Operator is stored as an empty string. {@code completionDate} may be null.
      */
     public Well(

@@ -30,7 +30,7 @@
             <artifactId>logback-classic</artifactId>
             <version>${logback.version}</version>
         </dependency>
-        <!-- Quoted, padded Colorado ECMC production extracts. The bundled wells.csv loader stays a simple splitter. -->
+        <!-- Quoted, padded Colorado ECMC production extracts (2025_prod_reports_v2.csv). -->
         <dependency>
             <groupId>org.apache.commons</groupId>
             <artifactId>commons-csv</artifactId>
