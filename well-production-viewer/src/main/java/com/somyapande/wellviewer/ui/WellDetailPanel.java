@@ -69,13 +69,8 @@ public final class WellDetailPanel extends JPanel {
         }
 
         titleLabel.setText(well.getName());
-        infoArea.setText(String.format(
-                "API / ID: %s%nField: %s%nLocation: %s%nStatus: %s%nCompletion date: %s",
-                well.getId(),
-                well.getField(),
-                well.getLocation(),
-                well.getStatus(),
-                well.getCompletionDate()));
+        infoArea.setText(formatDetails(well));
+        infoArea.setCaretPosition(0);
         productionModel.setRecords(history);
         chartPanel.setRecords(history);
 
@@ -97,6 +92,27 @@ public final class WellDetailPanel extends JPanel {
                     latest.getGasMscfPerDay(),
                     latest.getWaterBblPerDay()));
         }
+    }
+
+    /**
+     * Detail text for one well. Operator is omitted when the source has none.
+     * A missing completion date is shown as {@code N/A} (ECMC production files
+     * do not include that date).
+     */
+    static String formatDetails(Well well) {
+        String completion = well.getCompletionDate() == null
+                ? "N/A"
+                : well.getCompletionDate().toString();
+        StringBuilder text = new StringBuilder();
+        text.append("API / ID: ").append(well.getId()).append('\n');
+        if (!well.getOperator().isBlank()) {
+            text.append("Operator: ").append(well.getOperator()).append('\n');
+        }
+        text.append("Field: ").append(well.getField()).append('\n');
+        text.append("Location: ").append(well.getLocation()).append('\n');
+        text.append("Status: ").append(well.getStatus()).append('\n');
+        text.append("Completion date: ").append(completion);
+        return text.toString();
     }
 
     public void clear() {

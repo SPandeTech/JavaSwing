@@ -48,7 +48,7 @@ public final class App {
     }
 
     /**
-     * Builds a fresh service backed by classpath CSV files.
+     * Builds a fresh service backed by the bundled 2025 ECMC production report.
      * Used at startup and when the user chooses Refresh.
      */
     static WellService createService() {
